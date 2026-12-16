@@ -227,7 +227,10 @@ agent span and the final answer arrive last. If the answer or the root span is m
 run to finish and read the trace again before you call it a failure.
 
 If nothing arrives after three tries, work through these in order: the endpoint (base URL versus
-full path, Step 3), a 401 (wrong, revoked or missing key), gRPC instead of HTTP, the process exiting
+full path, Step 3), a 401 (wrong, revoked or missing key), a 402 whose body's error is
+"spend_limit_reached" (nothing is wrong with the instrumentation: the workspace reached its monthly
+spending limit and new traces are paused; call `get_spend_limit` to see the limit and when ingest
+resumes, and tell the user a workspace admin can raise it), gRPC instead of HTTP, the process exiting
 before a flush, and the instrumentor running after the agent was built. If input and output are
 empty but spans arrive, the framework is not putting content on its spans: see the trap for that
 framework in Step 2.
