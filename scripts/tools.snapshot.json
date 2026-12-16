@@ -1936,6 +1936,15 @@
   }
  },
  {
+  "name": "get_spend_limit",
+  "description": "Read this workspace's monthly spending limit and where it stands: the limit on usage charges (null = no limit) and whether it is the plan's default or set by an admin; what happens when it is reached (pause = new traces are refused until the next billing period or until the limit is raised; continue = ingest continues and the usage is billed); this month's usage charges and the percent of the limit used; each included allowance with the amount used; the projected date the limit and each allowance are reached at the current pace; the alerts sent this month; each usage spike that was not billed; and whether ingest is paused now. Answers 'why are my traces being refused?', 'will I hit my limit this month?', 'what was that credit on my bill?'. applies=false means usage billing is not on for this workspace.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "get_trace",
   "description": "Fetch one trace (session) by id: agent, status, timing, error, a summary of its spans, the conversation (what the user asked and what the agent finally answered, as ordered role/content turns), and each tool call's arguments and result. Long content is truncated with a trailing '\u2026' and `complete` is false when anything was cut. Use to read the evidence before diagnosing a failure, annotating the trace, or writing a judge example from it.",
   "inputSchema": {
@@ -3441,6 +3450,35 @@
   "annotations": {
    "readOnlyHint": false,
    "destructiveHint": false
+  }
+ },
+ {
+  "name": "set_spend_limit",
+  "description": "Set this workspace's monthly spending limit (workspace admin only). limit is the most the workspace can be charged for usage in a month, as a decimal string in the plan's currency (\"250.00\"); null removes the limit. keep_ingesting=true keeps traces arriving after the limit is reached and bills the usage; false pauses new traces at the limit (raising the limit resumes them at once). A plan that always continues at its limit cannot be made to pause. To undo, call it again with the previous values it returns.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "limit": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The monthly limit on usage charges as a decimal string, e.g. \"250.00\"; null = no limit."
+    },
+    "keep_ingesting": {
+     "type": "boolean",
+     "description": "true = keep ingesting past the limit and be billed; false = pause new traces at the limit."
+    },
+    "reason": {
+     "type": "string",
+     "description": "Why, for the workspace's history."
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "limit",
+    "keep_ingesting"
+   ]
   }
  },
  {
